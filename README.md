@@ -150,6 +150,29 @@ def solve(n, h, a):
 
 ---
 
+## Debugging
+
+`print()` goes to **stdout**, which *is* your answer — debugging with it corrupts
+your output and fails tests. Send debug output to **stderr** instead: the judge
+and `./cf test` ignore stderr for the comparison, but the runner **displays it**
+as a dimmed log under each case (PASS or FAIL).
+
+The template gives you a helper:
+
+```python
+def debug(*args):
+    print(*args, file=sys.stderr)   # shows in ./cf test, never affects the answer
+```
+
+```
+PASS samples/1 (11ms)
+    ┌ stderr (debug)
+    │ read a = 2 b = 3
+    │ computing sum...
+```
+
+So: `print(...)` for the real answer, `debug(...)` for everything else.
+
 ## How comparison works
 
 `./cf test` normalizes both your output and the expected output by stripping

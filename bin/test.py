@@ -60,6 +60,15 @@ def gather_cases(pdir):
     return cases
 
 
+def show_log(stderr):
+    """Print anything the program wrote to stderr as a dimmed debug log."""
+    text = stderr.rstrip()
+    if text:
+        print(f"    {DIM}┌ stderr (debug){RESET}")
+        for line in text.split("\n"):
+            print(f"    {DIM}│ {line}{RESET}")
+
+
 def show_diff(expected, actual):
     exp, act = norm(expected), norm(actual)
     for i in range(max(len(exp), len(act))):
@@ -102,6 +111,7 @@ def main():
         if outf is None:
             print(f"{YELLOW}NO-EXPECTED{RESET} {label} ({ms:.0f}ms) — output:")
             print(DIM + proc.stdout.rstrip() + RESET)
+            show_log(proc.stderr)
             continue
 
         checked += 1
@@ -113,6 +123,7 @@ def main():
         else:
             print(f"{RED}FAIL{RESET} {label} ({ms:.0f}ms)")
             show_diff(expected, proc.stdout)
+        show_log(proc.stderr)
 
     print(f"\n{passed}/{checked} checked case(s) passed"
           + (" — all green!" if checked and passed == checked else ""))
