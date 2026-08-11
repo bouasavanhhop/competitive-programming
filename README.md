@@ -39,20 +39,23 @@ bin/listen.py           receives samples from Competitive Companion (primary)
 bin/fetch.py            best-effort direct HTTP fetch (often Cloudflare-blocked)
 bin/test.py             runs sol.py against all cases and diffs the output
 template/sol.py         starter template copied into each new problem
-problems/<id>/
+problems/<code>-<Name>/    e.g. problems/4A-Watermelon/
   sol.py                your solution
   samples/N.in N.out    fetched from Codeforces
   custom/N.in N.out     your own cases — add freely
 ```
+
+Directories are named `<code>-<Name>` (e.g. `4A-Watermelon`), but commands take
+just the code: `./cf test 4A` resolves to `4A-Watermelon` automatically.
 
 ## Custom test cases
 
 Drop matching files into a problem's `custom/` directory:
 
 ```bash
-printf '3\n1 2 3\n' > problems/1985A/custom/1.in
-printf '6\n'        > problems/1985A/custom/1.out   # optional
-./cf test 1985A
+printf '3\n1 2 3\n' > problems/4A-Watermelon/custom/1.in
+printf '6\n'        > problems/4A-Watermelon/custom/1.out   # optional
+./cf test 4A
 ```
 
 - A `.in` **with** a matching `.out` is checked (PASS/FAIL + line diff).

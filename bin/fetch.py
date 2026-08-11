@@ -85,17 +85,34 @@ def parse_samples(page):
     return [(clean_block(i), clean_block(o)) for i, o in pairs]
 
 
+def parse_name(page):
+    """Problem title, e.g. 'Watermelon' (leading 'A. ' stripped)."""
+    m = re.search(r'problem-statement.*?<div class="title">(.*?)</div>',
+                  page, re.DOTALL)
+    if not m:
+        return ""
+    name = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
+    return re.sub(r"^\s*[A-Za-z0-9]+\.\s*", "", name)
+
+
+def slugify(name):
+    return re.sub(r"[^A-Za-z0-9]+", "-", name or "").strip("-")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: fetch.py <problem-url-or-id>   e.g. fetch.py 1985A")
     contest, index, url = parse_target(sys.argv[1])
-    pid = f"{contest}{index.upper()}"
-    print(f"Fetching {pid} from {url}")
+    code = f"{contest}{index.upper()}"
+    print(f"Fetching {code} from {url}")
 
-    samples = parse_samples(fetch_html(url))
+    page = fetch_html(url)
+    samples = parse_samples(page)
     if not samples:
         sys.exit("No samples found. The page layout may have changed, or the "
                  "problem reference is wrong. Try the full problem URL.")
+    slug = slugify(parse_name(page))
+    pid = f"{code}-{slug}" if slug else code
 
     pdir = os.path.join(REPO, "problems", pid)
     sdir = os.path.join(pdir, "samples")

@@ -27,15 +27,22 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 10043
 
 
+def slugify(name):
+    """'A. Watermelon' -> 'Watermelon';  'Two Buttons' -> 'Two-Buttons'."""
+    name = re.sub(r"^\s*[A-Za-z0-9]+\.\s*", "", name or "")  # drop leading 'A. '
+    return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-")
+
+
 def problem_id(url, name):
-    """Derive a directory name like 1985A from the problem URL (fallback: name)."""
+    """Directory name like 4A-Watermelon from the problem URL + name."""
+    slug = slugify(name)
     for pat in (r"(?:contest|gym)/(\d+)/problem/([A-Za-z]\d*|\d+)",
                 r"problemset/problem/(\d+)/([A-Za-z]\d*|\d+)"):
         m = re.search(pat, url or "")
         if m:
-            return f"{m.group(1)}{m.group(2).upper()}"
-    # Fallback for non-Codeforces sites: slugify the problem name.
-    slug = re.sub(r"[^A-Za-z0-9]+", "_", (name or "problem")).strip("_")
+            code = f"{m.group(1)}{m.group(2).upper()}"
+            return f"{code}-{slug}" if slug else code
+    # Fallback for non-Codeforces sites: just the slugified name.
     return slug or "problem"
 
 

@@ -34,6 +34,15 @@ def find_problem_dir(arg):
         cand = os.path.join(repo, "problems", arg)
         if os.path.isdir(cand):
             return cand
+        # Match by code prefix: 'test 4A' finds problems/4A-Watermelon.
+        pdir = os.path.join(repo, "problems")
+        hits = sorted(d for d in glob.glob(os.path.join(pdir, arg + "*"))
+                      if os.path.isdir(d))
+        if len(hits) == 1:
+            return hits[0]
+        if len(hits) > 1:
+            names = ", ".join(os.path.basename(h) for h in hits)
+            sys.exit(f"Ambiguous '{arg}' — matches: {names}")
         if os.path.isdir(arg):
             return os.path.abspath(arg)
         sys.exit(f"No such problem directory: {arg}")
