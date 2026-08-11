@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Convenience dispatcher for the local Codeforces workflow.
+#   ./cf listen      receive problems from the Competitive Companion extension
+#   ./cf test <id>   run sol.py against all test cases  (or run inside a dir)
+#   ./cf new  <id>   best-effort HTTP fetch (often blocked by Cloudflare)
+#   ./cf edit <id>   print the path to the solution file
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="$ROOT/.venv/bin/python3"
+[ -x "$PY" ] || PY="python3"
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  listen)    "$PY" "$ROOT/bin/listen.py" "$@" ;;
+  test)      "$PY" "$ROOT/bin/test.py" "$@" ;;
+  new|fetch) "$PY" "$ROOT/bin/fetch.py" "$@" ;;
+  edit)      echo "$ROOT/problems/$1/sol.py" ;;
+  *) echo "usage: ./cf {listen|test|new|edit} [args]"; exit 1 ;;
+esac
