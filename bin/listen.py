@@ -69,20 +69,38 @@ def save(payload):
         with open(sol, "w") as f:
             f.write(tmpl)
 
-    print(f"  ✓ {pid}: {len(tests)} sample(s)  ->  ./cf test {pid}")
+    print(f"  ✓ {pid}: {len(tests)} sample(s)  ->  ./cf test {pid}", flush=True)
     return pid
 
 
 class Handler(BaseHTTPRequestHandler):
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "*")
+
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
         self.send_response(200)
+        self._cors()
         self.end_headers()
         try:
             save(json.loads(body))
         except Exception as e:  # noqa: BLE001
             print(f"  ! could not parse payload: {e}", file=sys.stderr)
+
+    def do_OPTIONS(self):  # CORS preflight some browsers send before POST
+        self.send_response(200)
+        self._cors()
+        self.end_headers()
+
+    def do_GET(self):  # friendly reply if you open the port in a browser
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.end_headers()
+        self.wfile.write(b"cf listener is running. Open a Codeforces problem "
+                         b"and click the green (+) in Competitive Companion.\n")
 
     def log_message(self, *_):  # silence default request logging
         pass
